@@ -1,0 +1,17 @@
+@extends('layouts.app')
+@section('title','گزارش کمپین')
+@section('heading','گزارش کمپین: '.$campaign->title)
+@section('subtitle','تحلیل کلیک، ثبت‌نام، راه ارتباطی و پاداش')
+@section('content')
+<div class="grid grid-4">
+    <div class="card stat"><div class="num">@fa(number_format($stats['clicks']))</div><div class="lbl">کلیک‌ها</div></div>
+    <div class="card stat"><div class="num">@fa(number_format($stats['referrals']))</div><div class="lbl">ثبت‌نام یا معرفی</div></div>
+    <div class="card stat"><div class="num">@fa($conversion)٪</div><div class="lbl">تبدیل کلیک به ثبت‌نام</div></div>
+    <div class="card stat"><div class="num">@fa(number_format($stats['rewards_released']))</div><div class="lbl">پاداش آزادشده</div></div>
+</div>
+<div class="grid grid-2">
+    <div class="card"><h3 style="margin-top:0">عملکرد کانال‌ها</h3><div class="table-wrap"><table><thead><tr><th>کانال</th><th>کلیک</th><th>ثبت‌نام</th><th>نرخ تبدیل</th></tr></thead><tbody>@foreach($channels as $ch)<tr><td>{{ $ch->label }}</td><td>@fa($ch->clicks)</td><td>@fa($ch->referrals)</td><td>@fa($ch->conversion)٪</td></tr>@endforeach</tbody></table></div></div>
+    <div class="card"><h3 style="margin-top:0">بهترین معرف‌ها</h3><div class="table-wrap"><table><thead><tr><th>رتبه</th><th>مشتری</th><th>تعداد دعوت</th><th>کد</th></tr></thead><tbody>@foreach($topReferrers as $i=>$m)<tr><td>@fa($i+1)</td><td>{{ $m->customer?->full_name ?? '—' }}</td><td>@fa($m->campaign_referrals_count)</td><td class="ltr">{{ $m->referral_code }}</td></tr>@endforeach</tbody></table></div></div>
+</div>
+<div class="card"><h3 style="margin-top:0">پاداش‌های کمپین</h3><div class="grid grid-4"><div class="stat"><div class="num">@fa(number_format($stats['rewards_pending']))</div><div class="lbl">در انتظار</div></div><div class="stat"><div class="num">@fa(number_format($stats['reward_points']))</div><div class="lbl">امتیاز آزادشده</div></div><div class="stat"><div class="num">@money($stats['reward_wallet'])</div><div class="lbl">کیف پول آزادشده</div></div></div><hr style="border-color:var(--line)"><div class="table-wrap"><table><thead><tr><th>عضو</th><th>دعوت‌شده</th><th>نوع</th><th>مقدار</th><th>وضعیت</th><th>آزادسازی</th><th>عملیات</th></tr></thead><tbody>@forelse($rewards as $r)<tr><td>{{ $r->member?->customer?->full_name ?? '—' }}</td><td>{{ $r->referral?->referredCustomer?->full_name ?? '—' }}</td><td>{{ \Modules\Loyalty\Entities\LoyaltyCampaignRewardRule::REWARD_TYPES[$r->reward_type] ?? $r->reward_type }}</td><td>@fa(number_format($r->amount))</td><td>{{ ['pending'=>'در انتظار','released'=>'آزادشده','frozen'=>'فریز','cancelled'=>'لغو'][$r->status] ?? $r->status }}</td><td>@jdatetime($r->release_at)</td><td>@if($r->status==='pending')<form method="post" action="{{ url('/app/loyalty/campaign-rewards/'.$r->id.'/release') }}" style="display:inline">@csrf<button class="btn btn-ghost" style="padding:4px 8px">آزاد</button></form><form method="post" action="{{ url('/app/loyalty/campaign-rewards/'.$r->id.'/freeze') }}" style="display:inline">@csrf<button class="btn btn-ghost" style="padding:4px 8px">فریز</button></form><form method="post" action="{{ url('/app/loyalty/campaign-rewards/'.$r->id.'/cancel') }}" style="display:inline">@csrf<button class="btn btn-ghost" style="padding:4px 8px;color:var(--bad)">لغو</button></form>@else — @endif</td></tr>@empty<tr><td colspan="7" class="empty">پاداشی ثبت نشده.</td></tr>@endforelse</tbody></table></div>{{ $rewards->links() }}</div>
+@endsection

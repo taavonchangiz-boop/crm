@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title','پایگاه دانش')
+@section('heading','پایگاه دانش و FAQ')
+@section('subtitle','سوالات پرتکرار، راهنما و دانش پشتیبانی')
+@section('content')
+<div class="card"><div class="row" style="justify-content:space-between"><form method="get" class="row"><div><label>جستجو</label><input name="search" value="{{ request('search') }}" placeholder="عنوان، سوال یا پاسخ"></div><div><label>دسته</label><select name="category_id"><option value="">همه</option>@foreach($categories as $c)<option value="{{ $c->id }}" @selected(request('category_id')==$c->id)>{{ $c->title }}</option>@endforeach</select></div><button class="btn">جستجو</button></form><div><a class="btn" href="{{ url('/app/kb/create') }}">افزودن مقاله</a> <a class="btn btn-ghost" href="{{ url('/app/kb/categories') }}">دسته‌بندی‌ها</a></div></div></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>عنوان</th><th>دسته</th><th>نمایش</th><th>بازدید</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>@forelse($articles as $a)<tr><td><b>{{ $a->title }}</b><div class="muted">{{ $a->question }}</div></td><td>{{ $a->category?->title ?? '—' }}</td><td>{{ $a->visibility==='public'?'عمومی':'داخلی' }}</td><td>@fa($a->views)</td><td>{{ $a->is_active?'فعال':'غیرفعال' }}</td><td><a href="{{ url('/app/kb/'.$a->id.'/edit') }}">ویرایش</a> <form method="post" action="{{ url('/app/kb/'.$a->id) }}" style="display:inline" onsubmit="return confirm('حذف شود؟')">@csrf @method('DELETE')<button class="btn btn-ghost" style="padding:4px 8px;color:var(--bad)">حذف</button></form></td></tr>@empty<tr><td colspan="6" class="empty">موردی ثبت نشده.</td></tr>@endforelse</tbody></table></div>{{ $articles->links() }}</div>
+@endsection
